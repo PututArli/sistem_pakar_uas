@@ -1,7 +1,7 @@
-import { evaluateMamdani, DEFAULT_CENTROID_SAMPLES, DENSE_CENTROID_SAMPLES } from './fuzzyEngine.js';
+import { evaluateMamdani, getCentroidSamples } from './fuzzyEngine.js';
 import { FuzzyChartsManager } from './charts.js';
 import {
-  fmtNum, fmtVal, statusMeta, outputShortKey, createEl, announce,
+  PRESET_SPOTS, fmtNum, fmtVal, statusMeta, outputShortKey, createEl, announce,
   loadActiveSpot, saveActiveSpot, loadComparisonList
 } from './store.js';
 import { initShell } from './shell.js';
@@ -17,7 +17,7 @@ function setText(id, text) {
 }
 
 function samplePoints() {
-  return spot.sampleMode === '101' ? DENSE_CENTROID_SAMPLES : DEFAULT_CENTROID_SAMPLES;
+  return getCentroidSamples(spot.sampleMode);
 }
 
 function buildSwitcher() {
@@ -25,6 +25,11 @@ function buildSwitcher() {
   if (!select) return;
   const { list } = loadComparisonList();
   switcherSpots = list.map((s) => ({ name: s.name, temp: s.temp, noise: s.noise, light: s.light }));
+  for (const preset of PRESET_SPOTS.slice(0, 2)) {
+    if (!switcherSpots.some((s) => s.name === preset.name)) {
+      switcherSpots.push({ name: preset.name, temp: preset.temp, noise: preset.noise, light: preset.light });
+    }
+  }
   if (!switcherSpots.some((s) => s.name === spot.name)) {
     switcherSpots.unshift({ name: spot.name, temp: spot.temp, noise: spot.noise, light: spot.light });
   }
@@ -55,16 +60,19 @@ function renderRecommendations() {
   const grid = document.getElementById('ergonomic-recommendations-grid');
   grid.replaceChildren(...result.recommendations.map((rec) => {
     const meta = statusMeta(rec.statusKey);
-    const card = createEl('article', 'surface-card p-4 space-y-2');
-    const head = createEl('div', 'flex items-center justify-between gap-2');
-    head.appendChild(createEl('h3', 'font-bold text-sm', rec.param));
-    head.appendChild(createEl('span', 'font-formula text-sm font-bold', rec.valueText));
-    card.appendChild(head);
-    const row = createEl('div', 'flex flex-wrap items-center justify-between gap-2 text-xs');
-    row.appendChild(createEl('span', `status-tag ${meta.cls}`, `${meta.symbol} ${rec.statusLabel}`));
-    row.appendChild(createEl('span', 'font-formula text-[11px] text-muted-custom', `Standar: ${rec.standardText}`));
-    card.appendChild(row);
-    card.appendChild(createEl('p', 'text-sm text-muted-custom', rec.advice));
+    const card = createEl('article', 'surface-card p-5 space-y-3 flex flex-col justify-between');
+    const top = createEl('div', 'space-y-2.5');
+
+    const head = createEl('div', 'flex items-baseline justify-between gap-2');
+    head.appendChild(createEl('h3', 'font-bold text-base', rec.param));
+    head.appendChild(createEl('span', 'font-formula text-base font-bold shrink-0', rec.valueText));
+    top.appendChild(head);
+
+    top.appendChild(createEl('p', 'font-formula text-xs text-muted-custom', `Standar K3: ${rec.standardText}`));
+    top.appendChild(createEl('div', '', '').appendChild(createEl('span', `status-tag ${meta.cls}`, `${meta.symbol} ${rec.statusLabel}`)).parentNode);
+    top.appendChild(createEl('p', 'text-sm text-muted-custom pt-1', rec.advice));
+
+    card.appendChild(top);
     return card;
   }));
 }
@@ -73,18 +81,26 @@ function renderSteps() {
   const groups = [
     [`Suhu (${fmtVal(spot.temp)} °C)`, result.fuzzification.temp],
     [`Kebisingan (${fmtVal(spot.noise)} dB)`, result.fuzzification.noise],
-    [`Cahaya (${fmtVal(spot.light)} Lux)`, result.fuzzification.light]
+    [`Pencahayaan (${fmtVal(spot.light)} Lux)`, result.fuzzification.light]
   ];
   document.getElementById('step1-fuzzification-cards').replaceChildren(...groups.map(([title, entries]) => {
-    const card = createEl('div', 'surface-subtle p-3.5 space-y-2');
-    card.appendChild(createEl('h4', 'font-bold text-xs', title));
-    const ul = createEl('ul', 'space-y-1 font-formula text-xs');
+    const card = createEl('div', 'surface-subtle p-4 space-y-3');
+    card.appendChild(createEl('h4', 'font-bold text-sm', title));
+    const ul = createEl('ul', 'space-y-2.5 text-sm');
     for (const [term, mu] of Object.entries(entries)) {
-      const li = createEl('li', 'flex justify-between gap-2');
-      li.appendChild(createEl('span', 'text-muted-custom', term));
+      const li = createEl('li', 'space-y-1');
+      const row = createEl('div', 'flex justify-between gap-2 font-formula text-xs sm:text-sm');
+      row.appendChild(createEl('span', mu > 0 ? 'font-semibold' : 'text-muted-custom', term));
       const val = createEl('span', mu > 0 ? 'font-bold' : 'text-muted-custom', fmtNum(mu));
       if (mu > 0) val.style.color = 'var(--accent)';
-      li.appendChild(val);
+      row.appendChild(val);
+
+      const track = createEl('div', 'mu-bar-track');
+      const fill = createEl('div', 'mu-bar-fill');
+      fill.style.width = `${Math.round(mu * 100)}%`;
+      track.appendChild(fill);
+
+      li.append(row, track);
       ul.appendChild(li);
     }
     card.appendChild(ul);
@@ -94,48 +110,66 @@ function renderSteps() {
   document.getElementById('active-rules-tbody').replaceChildren(...result.activeRules.map((rule) => {
     const tr = createEl('tr', 'border-b last:border-b-0');
     tr.style.borderColor = 'var(--border-soft)';
-    tr.appendChild(createEl('td', 'py-2 px-3 font-formula font-bold', rule.id));
-    tr.appendChild(createEl('td', 'py-2 px-3 text-xs sm:text-sm', `${rule.temp}, ${rule.noise}, ${rule.light}`));
-    const tdOut = createEl('td', 'py-2 px-3');
+    tr.appendChild(createEl('td', 'py-3 px-4 font-formula font-bold', rule.id));
+    tr.appendChild(createEl('td', 'py-3 px-4 text-sm', `${rule.temp}, ${rule.noise}, ${rule.light}`));
+    const tdOut = createEl('td', 'py-3 px-4');
     const meta = statusMeta(outputShortKey(rule.output));
     tdOut.appendChild(createEl('span', `status-tag ${meta.cls}`, `${meta.symbol} ${rule.output}`));
     tr.appendChild(tdOut);
-    tr.appendChild(createEl('td', 'py-2 px-3 font-formula text-xs text-muted-custom', `min(${fmtNum(rule.muTemp)}; ${fmtNum(rule.muNoise)}; ${fmtNum(rule.muLight)})`));
-    tr.appendChild(createEl('td', 'py-2 px-3 font-formula font-bold text-right', fmtNum(rule.alpha)));
+    tr.appendChild(createEl('td', 'py-3 px-4 font-formula text-xs sm:text-sm text-muted-custom', `min(${fmtNum(rule.muTemp)}; ${fmtNum(rule.muNoise)}; ${fmtNum(rule.muLight)})`));
+    tr.appendChild(createEl('td', 'py-3 px-4 font-formula font-bold text-right', fmtNum(rule.alpha)));
     return tr;
   }));
 
   document.getElementById('step3-aggregation-cards').replaceChildren(...['Sangat Ideal', 'Cukup Nyaman', 'Tidak Nyaman'].map((term) => {
     const meta = statusMeta(outputShortKey(term));
     const contributors = result.activeRules.filter((r) => r.output === term).map((r) => r.id);
-    const row = createEl('div', 'surface-subtle px-3.5 py-2.5 space-y-1');
+    const card = createEl('div', 'surface-subtle p-4 space-y-2.5');
     const top = createEl('div', 'flex items-center justify-between gap-2');
     top.appendChild(createEl('span', `status-tag ${meta.cls}`, `${meta.symbol} ${term}`));
-    top.appendChild(createEl('span', 'font-formula font-bold text-sm', fmtNum(result.aggregation[term])));
-    row.appendChild(top);
-    row.appendChild(createEl('p', 'font-formula text-[11px] text-muted-custom', contributors.length ? `Dari ${contributors.join(', ')}` : 'Tidak ada aturan aktif'));
-    return row;
+    top.appendChild(createEl('span', 'font-formula font-bold text-lg', fmtNum(result.aggregation[term])));
+    card.appendChild(top);
+    card.appendChild(createEl('p', 'font-formula text-xs text-muted-custom', contributors.length ? `Kontributor: ${contributors.join(', ')}` : 'Tidak ada aturan aktif'));
+    return card;
   }));
 
   const nonZero = result.centroid.samples.filter((s) => s.mu > 0);
-  const numTerms = spot.sampleMode === '10' && nonZero.length
-    ? nonZero.map((s) => `(${s.w}×${fmtNum(s.mu)})`).join(' + ')
-    : `${result.centroid.samples.length} titik sampel`;
-  const finalLine = createEl('p', 'font-bold pt-0.5', `Z* = ${fmtNum(result.centroid.numerator)} / ${fmtNum(result.centroid.denominator)} = ${fmtNum(result.centroid.zStar)}`);
+  const modeDesc = spot.sampleMode === '1001'
+    ? '1.001 titik (Δw = 0,1 dari 0 sampai 100)'
+    : spot.sampleMode === '101'
+      ? '101 titik (Δw = 1,0 dari 0 sampai 100)'
+      : (nonZero.length ? nonZero.map((s) => `(${s.w}×${fmtNum(s.mu)})`).join(' + ') : '10 titik sampel');
+  const finalLine = createEl('p', 'font-bold text-sm sm:text-base pt-1', `Z* = ${fmtNum(result.centroid.numerator)} / ${fmtNum(result.centroid.denominator)} = ${fmtNum(result.centroid.zStar)}`);
   finalLine.style.color = 'var(--accent)';
   document.getElementById('step4-formula-box').replaceChildren(
-    createEl('p', '', `Pembilang = ${numTerms} = ${fmtNum(result.centroid.numerator)}`),
+    createEl('p', '', `Pembilang = ∑(wᵢ × μ(wᵢ)) pada ${modeDesc} = ${fmtNum(result.centroid.numerator)}`),
     createEl('p', '', `Penyebut = ∑μ(wᵢ) = ${fmtNum(result.centroid.denominator)}`),
     finalLine
   );
 
-  document.getElementById('centroid-samples-tbody').replaceChildren(...result.centroid.samples.map((s) => {
+  const tableWrap = document.getElementById('centroid-table-wrap');
+  if (tableWrap) {
+    tableWrap.classList.toggle('max-h-80', spot.sampleMode === '101');
+  }
+
+  const displaySamples = spot.sampleMode === '1001'
+    ? result.centroid.samples.filter((s) => Math.abs(s.w % 10) < 1e-9)
+    : result.centroid.samples;
+
+  setText(
+    'centroid-table-caption',
+    spot.sampleMode === '1001'
+      ? 'Ringkasan 11 titik kelipatan 10 dari total 1.001 titik hitungan (Δw = 0,1).'
+      : `Menampilkan seluruh ${displaySamples.length} titik sampel.`
+  );
+
+  document.getElementById('centroid-samples-tbody').replaceChildren(...displaySamples.map((s) => {
     const tr = createEl('tr', 'border-b last:border-b-0');
     tr.style.borderColor = 'var(--border-soft)';
-    tr.appendChild(createEl('td', 'py-1.5 px-3 font-bold', `w = ${s.w}`));
-    tr.appendChild(createEl('td', 'py-1.5 px-3 text-muted-custom', `${fmtNum(s.clipped['Tidak Nyaman'])} / ${fmtNum(s.clipped['Cukup Nyaman'])} / ${fmtNum(s.clipped['Sangat Ideal'])}`));
-    tr.appendChild(createEl('td', 'py-1.5 px-3 text-right', fmtNum(s.mu)));
-    tr.appendChild(createEl('td', 'py-1.5 px-3 text-right font-bold', fmtNum(s.product)));
+    tr.appendChild(createEl('td', 'py-2 px-3.5 font-bold', `w = ${s.w}`));
+    tr.appendChild(createEl('td', 'py-2 px-3.5 text-muted-custom', `${fmtNum(s.clipped['Tidak Nyaman'])} / ${fmtNum(s.clipped['Cukup Nyaman'])} / ${fmtNum(s.clipped['Sangat Ideal'])}`));
+    tr.appendChild(createEl('td', 'py-2 px-3.5 text-right', fmtNum(s.mu)));
+    tr.appendChild(createEl('td', 'py-2 px-3.5 text-right font-bold', fmtNum(s.product)));
     return tr;
   }));
 }
@@ -158,7 +192,12 @@ function bootstrap() {
     spot.sampleMode = sampleSelect.value;
     saveActiveSpot(spot);
     renderAll();
-    announce(spot.sampleMode === '101' ? 'Memakai 101 titik sampel.' : 'Memakai 10 titik sampel Bab 4.');
+    const label = spot.sampleMode === '1001'
+      ? 'Memakai 1.001 titik sampel (Δw = 0,1).'
+      : spot.sampleMode === '101'
+        ? 'Memakai 101 titik sampel.'
+        : 'Memakai 10 titik diskrit.';
+    announce(label);
   });
 
   document.getElementById('active-spot-switcher').addEventListener('change', (e) => {

@@ -1,22 +1,40 @@
 import { validateInputs } from './fuzzyEngine.js';
 
-export const STORAGE_KEY_ACTIVE = 'wfc_k3_active_spot_v2';
-export const STORAGE_KEY_SPOTS = 'wfc_k3_mamdani_comparison_v2';
+export const STORAGE_KEY_ACTIVE = 'wfc_k3_active_spot_v3';
+export const STORAGE_KEY_SPOTS = 'wfc_k3_mamdani_comparison_v3';
 export const STORAGE_KEY_THEME = 'wfc_theme';
 
 export const DEFAULT_ACTIVE_SPOT = {
-  name: 'Studi Kasus: Spot WFC A',
+  name: 'Spot WFC A (Kasus 1)',
   temp: 25,
   noise: 60,
   light: 300,
-  sampleMode: '10'
+  sampleMode: '1001'
 };
 
-export const PRESET_SPOTS = [
-  { id: 'preset-spot-a', name: 'Studi Kasus: Spot WFC A', temp: 25, noise: 60, light: 300, isSampleNote: 'Bab 4 Laporan' },
-  { id: 'preset-spot-b', name: 'Sampel: Ruang Baca Tenang', temp: 24, noise: 42, light: 400, isSampleNote: 'Simulasi' },
-  { id: 'preset-spot-c', name: 'Sampel: Teras Kafe Sore', temp: 29, noise: 74, light: 160, isSampleNote: 'Simulasi' }
+export const PPT_TEST_SCENARIOS = [
+  { code: 'T1', name: 'Kafe outdoor siang (T1)', temp: 34, noise: 90, light: 100 },
+  { code: 'T2', name: 'Co-working premium (T2)', temp: 24, noise: 40, light: 450 },
+  { code: 'T3', name: 'Spot WFC A (Kasus 1)', temp: 25, noise: 60, light: 300 },
+  { code: 'T4', name: 'Spot WFC B (Kasus 2)', temp: 27, noise: 75, light: 225 },
+  { code: 'T5', name: 'Ruang belajar WFH redup (T5)', temp: 24, noise: 65, light: 150 },
+  { code: 'T6', name: 'Perpustakaan ber-AC (T6)', temp: 18, noise: 35, light: 300 },
+  { code: 'T7', name: 'Kafe musik keras (T7)', temp: 19, noise: 85, light: 120 },
+  { code: 'T8', name: 'Co-working semi-ramai (T8)', temp: 22, noise: 65, light: 300 },
+  { code: 'T9', name: 'Kos tanpa AC (T9)', temp: 30, noise: 75, light: 300 },
+  { code: 'T10', name: 'Ruang rapat silau (T10)', temp: 24, noise: 65, light: 420 }
 ];
+
+export const PRESET_SPOTS = [
+  { id: 'preset-spot-a', name: 'Spot WFC A (Kasus 1)', temp: 25, noise: 60, light: 300, isSampleNote: 'Kasus Uji 1' },
+  { id: 'preset-spot-b', name: 'Spot WFC B (Kasus 2)', temp: 27, noise: 75, light: 225, isSampleNote: 'Kasus Uji 2' },
+  { id: 'preset-spot-t1', name: 'Kafe outdoor siang (T1)', temp: 34, noise: 90, light: 100, isSampleNote: 'Skenario T1' }
+];
+
+export function normalizeSampleMode(mode) {
+  if (mode === '10' || mode === '101' || mode === '1001') return mode;
+  return '1001';
+}
 
 export function fmtNum(val, decimals = 2) {
   return Number(val).toFixed(decimals).replace('.', ',');
@@ -27,9 +45,9 @@ export function fmtVal(val) {
 }
 
 export function statusMeta(key) {
-  if (key === 'ideal') return { cls: 'status-ideal', symbol: '[+]' };
-  if (key === 'cukup') return { cls: 'status-santai', symbol: '[~]' };
-  return { cls: 'status-tidak', symbol: '[-]' };
+  if (key === 'ideal') return { cls: 'status-ideal', symbol: '✓' };
+  if (key === 'cukup') return { cls: 'status-santai', symbol: '!' };
+  return { cls: 'status-tidak', symbol: '×' };
 }
 
 export function outputShortKey(outputLabel) {
@@ -66,7 +84,7 @@ export function loadActiveSpot() {
       temp: check.values.temp,
       noise: check.values.noise,
       light: check.values.light,
-      sampleMode: parsed.sampleMode === '101' ? '101' : '10'
+      sampleMode: normalizeSampleMode(parsed.sampleMode)
     };
   } catch (_err) {
     return { ...DEFAULT_ACTIVE_SPOT };
@@ -80,7 +98,7 @@ export function saveActiveSpot(spot) {
       temp: spot.temp,
       noise: spot.noise,
       light: spot.light,
-      sampleMode: spot.sampleMode === '101' ? '101' : '10'
+      sampleMode: normalizeSampleMode(spot.sampleMode)
     }));
     return true;
   } catch (_err) {

@@ -11,14 +11,14 @@ function getPalette() {
   if (isDark) {
     return {
       text: '#F4EDE2', muted: '#C4B3A3', grid: 'rgba(196, 179, 163, 0.16)',
-      accent: '#ED7D55', accentFill: 'rgba(237, 125, 85, 0.28)',
-      low: '#F48687', mid: '#F2B84B', high: '#6BD496', badgeFg: '#17120F'
+      accent: '#ED7D55', accentFill: 'rgba(237, 125, 85, 0.26)',
+      low: '#F78E8F', mid: '#F5BE58', high: '#74DA9E', badgeFg: '#17120F'
     };
   }
   return {
-    text: '#211813', muted: '#5C473B', grid: 'rgba(92, 71, 59, 0.15)',
-    accent: '#A63A1B', accentFill: 'rgba(166, 58, 27, 0.24)',
-    low: '#9E2A2B', mid: '#804E00', high: '#1F5C3A', badgeFg: '#FFFDF8'
+    text: '#211813', muted: '#5C473B', grid: 'rgba(92, 71, 59, 0.14)',
+    accent: '#A63A1B', accentFill: 'rgba(166, 58, 27, 0.22)',
+    low: '#962627', mid: '#7A4A00', high: '#1B5334', badgeFg: '#FFFDF8'
   };
 }
 
@@ -46,9 +46,9 @@ const verticalMarkerPlugin = {
 
     if (options.label) {
       ctx.setLineDash([]);
-      ctx.font = '700 11px "Cascadia Mono", Consolas, monospace';
-      const boxW = ctx.measureText(options.label).width + 12;
-      const boxH = 20;
+      ctx.font = '700 12px "Cascadia Mono", Consolas, monospace';
+      const boxW = ctx.measureText(options.label).width + 14;
+      const boxH = 22;
       let boxX = xPos - boxW / 2;
       if (boxX < xScale.left + 2) boxX = xScale.left + 2;
       if (boxX + boxW > xScale.right - 2) boxX = xScale.right - boxW - 2;
@@ -56,7 +56,7 @@ const verticalMarkerPlugin = {
 
       ctx.fillStyle = options.badgeBg || options.color || '#A63A1B';
       ctx.beginPath();
-      ctx.roundRect(boxX, boxY, boxW, boxH, 4);
+      ctx.roundRect(boxX, boxY, boxW, boxH, 5);
       ctx.fill();
 
       ctx.fillStyle = options.badgeFg || '#FFFDF8';
@@ -68,14 +68,38 @@ const verticalMarkerPlugin = {
   }
 };
 
+// Draws the exact Z* score label at the right end of each horizontal comparison bar.
+const barValueLabelPlugin = {
+  id: 'barValueLabel',
+  afterDatasetsDraw(chart, _args, options) {
+    if (!options || !options.enabled) return;
+    const meta = chart.getDatasetMeta(0);
+    if (!meta || !meta.data) return;
+    const ctx = chart.ctx;
+    const dataset = chart.data.datasets[0];
+    ctx.save();
+    ctx.font = '700 12px "Cascadia Mono", Consolas, monospace';
+    ctx.fillStyle = options.color || '#211813';
+    ctx.textBaseline = 'middle';
+    meta.data.forEach((bar, i) => {
+      const val = dataset.data[i];
+      if (typeof val !== 'number') return;
+      const text = val.toFixed(2).replace('.', ',');
+      const xRight = chart.chartArea.right;
+      const textW = ctx.measureText(text).width;
+      const placeInside = bar.x + textW + 12 > xRight;
+      ctx.textAlign = placeInside ? 'right' : 'left';
+      ctx.fillStyle = placeInside ? (options.insideColor || '#FFFDF8') : (options.color || '#211813');
+      ctx.fillText(text, placeInside ? bar.x - 8 : bar.x + 8, bar.y);
+    });
+    ctx.restore();
+  }
+};
+
 function generateRange(min, max, step = 1) {
   const pts = [];
   for (let v = min; v <= max + 1e-9; v += step) pts.push(Math.round(v * 100) / 100);
   return pts;
-}
-
-function reducedMotion() {
-  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 export class FuzzyChartsManager {
@@ -87,7 +111,7 @@ export class FuzzyChartsManager {
   init() {
     const ChartGlobal = window.Chart;
     if (!ChartGlobal) return false;
-    ChartGlobal.register(verticalMarkerPlugin);
+    ChartGlobal.register(verticalMarkerPlugin, barValueLabelPlugin);
     this.ready = true;
     this.createLineCharts();
     return true;
@@ -97,29 +121,30 @@ export class FuzzyChartsManager {
     return {
       responsive: true,
       maintainAspectRatio: false,
-      animation: reducedMotion() ? false : { duration: 180 },
+      animation: false,
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: {
           position: 'bottom',
-          labels: { color: palette.text, boxWidth: 10, boxHeight: 10, padding: 8, font: { size: 10, weight: '600' } }
+          labels: { color: palette.text, boxWidth: 12, boxHeight: 12, padding: 12, font: { size: 11, weight: '600' } }
         },
         tooltip: {
           callbacks: { label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(2).replace('.', ',')}` }
         },
-        verticalMarker: markerOpts
+        verticalMarker: markerOpts,
+        barValueLabel: { enabled: false }
       },
       scales: {
         x: {
           type: 'linear', min: minX, max: maxX,
-          title: { display: true, text: xTitle, color: palette.muted, font: { size: 11, weight: '600' } },
-          ticks: { color: palette.muted, font: { size: 10 } },
+          title: { display: true, text: xTitle, color: palette.muted, font: { size: 12, weight: '600' } },
+          ticks: { color: palette.muted, font: { size: 11 } },
           grid: { color: palette.grid }
         },
         y: {
-          min: 0, max: 1.05,
+          min: 0, max: 1.08,
           ticks: {
-            stepSize: 0.25, color: palette.muted, font: { size: 10 },
+            stepSize: 0.25, color: palette.muted, font: { size: 11 },
             callback: (val) => (val <= 1 ? val.toFixed(2).replace('.', ',') : '')
           },
           grid: { color: palette.grid }
@@ -185,7 +210,7 @@ export class FuzzyChartsManager {
           outSet('Sangat Ideal', 'high', 4)
         ]
       },
-      options: this.baseOptions(0, 100, 'Skor Kenyamanan Ruang Kerja (w)', palette, this.marker(palette, 75, 'Z* = 75,00', true))
+      options: this.baseOptions(0, 100, 'Skor Kenyamanan Ruang Kerja (w)', palette, this.marker(palette, 72.77, 'Z* = 72,77', true))
     });
   }
 
@@ -198,7 +223,7 @@ export class FuzzyChartsManager {
       const chart = this.charts[key];
       if (!chart) continue;
       chart.options.plugins.verticalMarker = this.marker(palette, val, `${prefix} = ${String(val).replace('.', ',')}`);
-      chart.update();
+      chart.update('none');
     }
 
     const out = this.charts.output;
@@ -206,7 +231,7 @@ export class FuzzyChartsManager {
       const zStar = evalResult.centroid.zStar;
       out.data.datasets[0].data = generateRange(0, 100, 1).map((w) => ({ x: w, y: aggregatedMembershipAt(w, evalResult.aggregation).mu }));
       out.options.plugins.verticalMarker = this.marker(palette, zStar, `Z* = ${zStar.toFixed(2).replace('.', ',')}`, true);
-      out.update();
+      out.update('none');
     }
   }
 
@@ -214,6 +239,7 @@ export class FuzzyChartsManager {
     const ChartGlobal = window.Chart;
     const canvas = document.getElementById('compare-bar-chart');
     if (!ChartGlobal || !canvas) return false;
+    ChartGlobal.register(verticalMarkerPlugin, barValueLabelPlugin);
     if (this.charts.compare) {
       this.charts.compare.destroy();
       delete this.charts.compare;
@@ -230,20 +256,32 @@ export class FuzzyChartsManager {
           data: rankedItems.map((item) => Number(item.calc.centroid.zStar.toFixed(2))),
           backgroundColor: rankedItems.map((item) => colorFor(item.calc.classification.key)),
           borderRadius: 6,
-          maxBarThickness: 64
+          barThickness: 32
         }]
       },
       options: {
+        indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        animation: reducedMotion() ? false : { duration: 180 },
+        animation: false,
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { label: (c) => `Skor Z*: ${Number(c.parsed.y).toFixed(2).replace('.', ',')} / 100` } }
+          tooltip: { callbacks: { label: (c) => `Skor Z*: ${Number(c.parsed.x).toFixed(2).replace('.', ',')} / 100` } },
+          verticalMarker: false,
+          barValueLabel: { enabled: true, color: palette.text, insideColor: palette.badgeFg }
         },
         scales: {
-          x: { ticks: { color: palette.text, font: { size: 11, weight: '600' } }, grid: { display: false } },
-          y: { min: 0, max: 100, ticks: { stepSize: 20, color: palette.muted, font: { size: 10 } }, grid: { color: palette.grid } }
+          x: {
+            min: 0,
+            max: 100,
+            title: { display: true, text: 'Skor Kenyamanan Z* (0-100)', color: palette.muted, font: { size: 12, weight: '600' } },
+            ticks: { stepSize: 20, color: palette.muted, font: { size: 11 } },
+            grid: { color: palette.grid }
+          },
+          y: {
+            ticks: { color: palette.text, font: { size: 12, weight: '600' } },
+            grid: { display: false }
+          }
         }
       }
     });
@@ -259,4 +297,8 @@ export class FuzzyChartsManager {
     }
     if (rankedItems && rankedItems.length >= 2) this.renderComparisonChart(rankedItems);
   }
+}
+
+export function renderCharts(chartsManager, evalResult) {
+  return chartsManager.updateAll(evalResult);
 }

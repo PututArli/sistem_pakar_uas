@@ -5,7 +5,7 @@ export const VARIABLE_BOUNDS = {
   output: { min: 0, max: 100, unit: 'Skor', label: 'Skor Kenyamanan Ruang Kerja (w)' }
 };
 
-export const RULES = [
+export const RULE_BASE = [
   { id: 'R1', temp: 'Dingin', noise: 'Tenang', light: 'Redup', output: 'Cukup Nyaman' },
   { id: 'R2', temp: 'Dingin', noise: 'Tenang', light: 'Cukup', output: 'Sangat Ideal' },
   { id: 'R3', temp: 'Dingin', noise: 'Tenang', light: 'Terang', output: 'Sangat Ideal' },
@@ -35,53 +35,60 @@ export const RULES = [
   { id: 'R27', temp: 'Panas', noise: 'Bising', light: 'Terang', output: 'Tidak Nyaman' }
 ];
 
-function leftShoulder(val, peakEnd, zeroStart) {
-  if (val <= peakEnd) return 1;
-  if (val >= zeroStart) return 0;
-  return (zeroStart - val) / (zeroStart - peakEnd);
+export const RULES = RULE_BASE;
+
+export function trapMF(x, a, b, c, d) {
+  if (a === b && x <= c) return 1;
+  if (c === d && x >= b) return 1;
+  if (x <= a || x >= d) return 0;
+  if (x >= b && x <= c) return 1;
+  if (x < b) return (x - a) / (b - a);
+  return (d - x) / (d - c);
 }
 
-function triangle(val, leftZero, peak, rightZero) {
-  if (val <= leftZero || val >= rightZero) return 0;
-  if (val <= peak) return (val - leftZero) / (peak - leftZero);
-  return (rightZero - val) / (rightZero - peak);
-}
-
-function rightShoulder(val, zeroEnd, peakStart) {
-  if (val <= zeroEnd) return 0;
-  if (val >= peakStart) return 1;
-  return (val - zeroEnd) / (peakStart - zeroEnd);
+export function triMF(x, a, b, c) {
+  if (x <= a || x >= c) return 0;
+  if (x <= b) return (x - a) / (b - a);
+  return (c - x) / (c - b);
 }
 
 export function fuzzifyTemp(x) {
   return {
-    Dingin: leftShoulder(x, 20, 24),
-    Nyaman: triangle(x, 20, 24, 28),
-    Panas: rightShoulder(x, 24, 28)
+    Dingin: trapMF(x, 16, 16, 20, 24),
+    Nyaman: triMF(x, 20, 24, 28),
+    Panas: trapMF(x, 24, 28, 36, 36)
   };
 }
 
 export function fuzzifyNoise(y) {
   return {
-    Tenang: leftShoulder(y, 45, 65),
-    Sedang: triangle(y, 45, 65, 85),
-    Bising: rightShoulder(y, 65, 85)
+    Tenang: trapMF(y, 30, 30, 45, 65),
+    Sedang: triMF(y, 45, 65, 85),
+    Bising: trapMF(y, 65, 85, 100, 100)
   };
 }
 
 export function fuzzifyLight(z) {
   return {
-    Redup: leftShoulder(z, 150, 300),
-    Cukup: triangle(z, 150, 300, 450),
-    Terang: rightShoulder(z, 300, 450)
+    Redup: trapMF(z, 0, 0, 150, 300),
+    Cukup: triMF(z, 150, 300, 450),
+    Terang: trapMF(z, 300, 450, 600, 600)
+  };
+}
+
+export function fuzzifyInputs(temp, noise, light) {
+  return {
+    temp: fuzzifyTemp(temp),
+    noise: fuzzifyNoise(noise),
+    light: fuzzifyLight(light)
   };
 }
 
 export function membershipOutput(w) {
   return {
-    'Tidak Nyaman': leftShoulder(w, 25, 50),
-    'Cukup Nyaman': triangle(w, 25, 50, 75),
-    'Sangat Ideal': rightShoulder(w, 50, 75)
+    'Tidak Nyaman': trapMF(w, 0, 0, 25, 50),
+    'Cukup Nyaman': triMF(w, 25, 50, 75),
+    'Sangat Ideal': trapMF(w, 50, 75, 100, 100)
   };
 }
 
@@ -115,7 +122,7 @@ export function classifyScore(score) {
     return {
       key: 'cukup',
       shortLabel: 'Cukup Nyaman',
-      label: 'Cukup Nyaman (Perlu Penyesuaian Ergonomi)',
+      label: 'Cukup Nyaman, perlu penyesuaian',
       rangeText: '40 - 69,99',
       summary: 'Layak untuk kerja ringan, namun salah satu parameter suhu, kebisingan, atau cahaya masih perlu disesuaikan.'
     };
@@ -129,7 +136,7 @@ export function classifyScore(score) {
   };
 }
 
-export function buildErgonomicRecommendations(temp, noise, light) {
+export function generateRecommendations(temp, noise, light) {
   let tempRec;
   if (temp >= 23 && temp <= 26) {
     tempRec = {
@@ -149,7 +156,7 @@ export function buildErgonomicRecommendations(temp, noise, light) {
       statusLabel: 'Batas Transisi',
       advice: temp < 23
         ? 'Sedikit di bawah ideal 23 °C; gunakan pakaian hangat tipis atau hindari hembusan AC langsung.'
-        : 'Sedikit di atas 26 °C; tingkatkan sirkulasi udara atau pilih posisi dekat pendingin ruang.'
+        : 'Sedikit di atas 26 °C; pindah ke area ber-AC atau pilih posisi dengan sirkulasi udara sejuk.'
     };
   } else {
     tempRec = {
@@ -190,7 +197,7 @@ export function buildErgonomicRecommendations(temp, noise, light) {
       standardText: '<= 55 - 65 dB',
       statusKey: 'tidak',
       statusLabel: 'Melebihi Batas K3',
-      advice: 'Melewati batas 65 dB; gunakan peredam bising aktif (ANC) atau pindah ke area kerja yang lebih tenang.'
+      advice: 'Melewati batas 65 dB; pakai earphone peredam bising (ANC) atau pindah ke area kerja yang lebih tenang.'
     };
   }
 
@@ -212,7 +219,7 @@ export function buildErgonomicRecommendations(temp, noise, light) {
       statusKey: 'cukup',
       statusLabel: 'Perlu Penyesuaian',
       advice: light < 300
-        ? 'Belum mencapai 300 Lux; tambahkan lampu meja atau dekati jendela agar mata tidak cepat lelah.'
+        ? 'Belum mencapai 300 Lux; duduk dekat jendela atau tambahkan lampu meja agar mata tidak cepat lelah.'
         : 'Cahaya sangat terang (> 500 Lux, standar >= 300 Lux terpenuhi); atur posisi layar agar bebas pantulan silau.'
     };
   } else {
@@ -228,6 +235,8 @@ export function buildErgonomicRecommendations(temp, noise, light) {
 
   return [tempRec, noiseRec, lightRec];
 }
+
+export const buildErgonomicRecommendations = generateRecommendations;
 
 export function validateInputs(rawTemp, rawNoise, rawLight) {
   const errors = {};
@@ -252,9 +261,17 @@ export function validateInputs(rawTemp, rawNoise, rawLight) {
   };
 }
 
-// Default 10-point sample set [10, 20, ..., 100] matches Section 4 of the specification report.
-export const DEFAULT_CENTROID_SAMPLES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+// Primary Centroid resolution (1,001 points, delta w = 0.1 from 0 to 100) matching the presentation slides.
+export const FINE_CENTROID_SAMPLES = Array.from({ length: 1001 }, (_, i) => Math.round(i * 0.1 * 10) / 10);
 export const DENSE_CENTROID_SAMPLES = Array.from({ length: 101 }, (_, i) => i);
+export const COARSE_CENTROID_SAMPLES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+export const DEFAULT_CENTROID_SAMPLES = FINE_CENTROID_SAMPLES;
+
+export function getCentroidSamples(mode) {
+  if (mode === '10') return COARSE_CENTROID_SAMPLES;
+  if (mode === '101') return DENSE_CENTROID_SAMPLES;
+  return FINE_CENTROID_SAMPLES;
+}
 
 export function evaluateMamdani(rawTemp, rawNoise, rawLight, samplePoints = DEFAULT_CENTROID_SAMPLES) {
   const check = validateInputs(rawTemp, rawNoise, rawLight);
@@ -263,11 +280,9 @@ export function evaluateMamdani(rawTemp, rawNoise, rawLight, samplePoints = DEFA
   }
 
   const { temp, noise, light } = check.values;
-  const muTemp = fuzzifyTemp(temp);
-  const muNoise = fuzzifyNoise(noise);
-  const muLight = fuzzifyLight(light);
+  const { temp: muTemp, noise: muNoise, light: muLight } = fuzzifyInputs(temp, noise, light);
 
-  const evaluatedRules = RULES.map((rule) => {
+  const evaluatedRules = RULE_BASE.map((rule) => {
     const mT = muTemp[rule.temp];
     const mN = muNoise[rule.noise];
     const mL = muLight[rule.light];
@@ -306,7 +321,7 @@ export function evaluateMamdani(rawTemp, rawNoise, rawLight, samplePoints = DEFA
   const denominator = samples.reduce((acc, s) => acc + s.mu, 0);
   const zStar = denominator > 0 ? numerator / denominator : 0;
   const classification = classifyScore(zStar);
-  const recommendations = buildErgonomicRecommendations(temp, noise, light);
+  const recommendations = generateRecommendations(temp, noise, light);
 
   return {
     inputs: { temp, noise, light },

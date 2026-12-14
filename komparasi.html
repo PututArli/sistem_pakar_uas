@@ -27,14 +27,14 @@
   <div id="polite-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <header class="sticky top-0 z-40 border-b" style="background-color: var(--bg-page); border-color: var(--border-soft);">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
-      <a href="./index.html" class="inline-flex items-baseline gap-2 min-h-[44px] py-2 min-w-0">
-        <span class="font-editorial text-lg sm:text-xl font-bold truncate">Indeks Ruang Kerja</span>
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-3 flex items-center justify-between gap-4">
+      <a href="./index.html" class="inline-flex items-baseline gap-2.5 min-h-[44px] py-1.5 min-w-0">
+        <span class="font-editorial text-xl font-bold truncate">Indeks Ruang Kerja</span>
         <span class="hidden sm:inline text-xs text-muted-custom font-formula">Mamdani K3</span>
       </a>
-      <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-1">
+      <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-1.5">
         <a href="./index.html" class="nav-link">Evaluasi</a>
-        <a href="./komparasi.html" class="nav-link" aria-current="page">Komparasi <span id="nav-compare-count" class="ml-1.5 px-1.5 py-0.5 text-xs rounded font-formula border" style="border-color: var(--border-control); background-color: var(--bg-subtle);">0/3</span></a>
+        <a href="./komparasi.html" class="nav-link" aria-current="page">Komparasi <span id="nav-compare-count" class="ml-2 px-1.5 py-0.5 text-xs rounded font-formula" style="background-color: var(--bg-subtle);">0/3</span></a>
         <a href="./perhitungan.html" class="nav-link">Perhitungan</a>
         <a href="./aturan.html" class="nav-link">Aturan &amp; Tim</a>
       </nav>
@@ -43,68 +43,68 @@
         <button type="button" id="mobile-menu-btn" class="btn-secondary md:hidden" aria-expanded="false" aria-controls="mobile-nav-drawer">Menu</button>
       </div>
     </div>
-    <nav id="mobile-nav-drawer" aria-label="Navigasi seluler" hidden class="md:hidden border-t px-4 py-2.5 space-y-1" style="background-color: var(--bg-surface); border-color: var(--border-soft);">
+    <nav id="mobile-nav-drawer" aria-label="Navigasi seluler" hidden class="md:hidden border-t px-5 py-3 space-y-1" style="background-color: var(--bg-surface); border-color: var(--border-soft);">
       <a href="./index.html" class="nav-link w-full justify-start">Evaluasi</a>
-      <a href="./komparasi.html" class="nav-link w-full justify-start" aria-current="page">Komparasi <span id="mobile-compare-count" class="ml-1.5 text-xs font-formula">0/3</span></a>
+      <a href="./komparasi.html" class="nav-link w-full justify-start" aria-current="page">Komparasi <span id="mobile-compare-count" class="ml-2 text-xs font-formula">0/3</span></a>
       <a href="./perhitungan.html" class="nav-link w-full justify-start">Perhitungan</a>
       <a href="./aturan.html" class="nav-link w-full justify-start">Aturan &amp; Tim</a>
     </nav>
   </header>
 
-  <main id="main-content" tabindex="-1" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-4" style="border-color: var(--border-soft);">
-      <div class="space-y-1 max-w-2xl">
-        <h1 class="text-2xl sm:text-3xl font-bold leading-tight">Perbandingan Ruang Kerja</h1>
-        <p class="text-sm text-muted-custom">Bandingkan sampai 3 ruang kerja yang sudah dievaluasi. Peringkat diurutkan otomatis dari skor kenyamanan tertinggi.</p>
+  <main id="main-content" tabindex="-1" class="flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 py-8 sm:py-10 space-y-8">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b pb-6" style="border-color: var(--border-soft);">
+      <div class="space-y-2 max-w-2xl">
+        <h1 class="text-3xl sm:text-4xl font-bold leading-tight">Perbandingan Ruang Kerja</h1>
+        <p class="text-base text-muted-custom">Bandingkan hingga 3 ruang kerja secara berdampingan. Urutan peringkat diperbarui otomatis dari skor kenyamanan tertinggi.</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
         <a href="./index.html" class="btn-primary">Evaluasi Ruang Baru</a>
         <button type="button" id="load-preset-comparison-btn" class="btn-secondary">Muat 3 Sampel Uji</button>
         <button type="button" id="clear-comparison-btn" class="btn-secondary">Kosongkan</button>
       </div>
     </div>
 
-    <div id="storage-error-banner" role="alert" hidden class="surface-card p-4 border-2" style="border-color: var(--status-tidak); background-color: var(--status-tidak-bg);">
+    <div id="storage-error-banner" role="alert" hidden class="surface-card p-5 border-2" style="border-color: var(--status-tidak); background-color: var(--status-tidak-bg);">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <p class="font-bold text-sm" style="color: var(--status-tidak);">Data komparasi tidak terbaca</p>
-          <p class="text-xs mt-0.5">Data tersimpan rusak atau diblokir browser. Pulihkan untuk kembali ke daftar awal.</p>
+          <p class="font-bold text-base" style="color: var(--status-tidak);">Data komparasi tidak terbaca</p>
+          <p class="text-sm mt-0.5">Data tersimpan rusak atau diblokir browser. Pulihkan untuk kembali ke daftar sampel awal.</p>
         </div>
         <button type="button" id="reset-storage-btn" class="btn-secondary shrink-0">Pulihkan Data</button>
       </div>
     </div>
 
-    <div id="comparison-empty-state" hidden class="surface-card p-6 sm:p-10 text-center space-y-3">
-      <h2 class="font-editorial text-lg font-bold">Belum ada ruang kerja untuk dibandingkan</h2>
-      <p class="text-sm text-muted-custom max-w-md mx-auto">Evaluasi sebuah ruangan lalu tekan "Simpan ke Komparasi", atau muat 3 sampel uji untuk melihat contoh perbandingan.</p>
-      <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+    <div id="comparison-empty-state" hidden class="surface-card p-8 sm:p-12 text-center space-y-4">
+      <h2 class="font-editorial text-2xl font-bold">Belum ada ruang kerja untuk dibandingkan</h2>
+      <p class="text-base text-muted-custom max-w-lg mx-auto">Evaluasi sebuah ruangan lalu tekan "Simpan ke Komparasi", atau muat 3 sampel uji untuk langsung melihat contoh perbandingan.</p>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
         <a href="./index.html" class="btn-primary">Evaluasi Ruang Kerja</a>
         <button type="button" id="empty-load-preset-btn" class="btn-secondary">Muat 3 Sampel Uji</button>
       </div>
     </div>
 
-    <div id="comparison-single-notice" hidden class="surface-subtle px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
-      <span>Baru 1 ruang tersimpan. Tambahkan minimal 1 ruang lagi agar peringkat bisa dibandingkan.</span>
+    <div id="comparison-single-notice" hidden class="surface-subtle px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm sm:text-base">
+      <span>Baru 1 ruang tersimpan. Tambahkan minimal 1 ruang lagi agar grafik peringkat bisa dibandingkan.</span>
       <a href="./index.html" class="font-semibold underline underline-offset-4 py-2 shrink-0" style="color: var(--accent);">Tambah ruang kerja</a>
     </div>
 
-    <div id="comparison-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    <div id="comparison-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-    <section id="compare-chart-section" hidden aria-labelledby="compare-chart-heading" class="surface-card p-4 sm:p-6 space-y-3">
+    <section id="compare-chart-section" hidden aria-labelledby="compare-chart-heading" class="surface-card p-6 sm:p-8 space-y-4">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="compare-chart-heading" class="text-lg font-bold">Ruang mana yang paling layak untuk bekerja?</h2>
-        <span class="text-xs text-muted-custom">Skor Z* (0-100), warna mengikuti kategori kenyamanan</span>
+        <h2 id="compare-chart-heading" class="text-xl font-bold">Ruang mana yang paling nyaman untuk bekerja?</h2>
+        <span class="text-sm text-muted-custom">Skor Z* (0-100), warna mengikuti kategori</span>
       </div>
+      <p id="compare-chart-summary" class="text-base text-muted-custom"></p>
       <div class="chart-box-compare">
-        <canvas id="compare-bar-chart" role="img" aria-label="Grafik batang perbandingan skor kenyamanan Z* tiap ruang kerja"></canvas>
+        <canvas id="compare-bar-chart" role="img" aria-label="Grafik batang horizontal perbandingan skor kenyamanan Z* tiap ruang kerja"></canvas>
       </div>
-      <p id="compare-chart-summary" class="text-sm text-muted-custom"></p>
     </section>
   </main>
 
-  <footer class="mt-12 border-t py-6" style="border-color: var(--border-soft); background-color: var(--bg-surface);">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-custom">
-      <span>Sistem Pakar Evaluasi Kenyamanan Ruang Kerja WFC / WFH (Fuzzy Mamdani, Permenkes RI No. 48 Tahun 2016)</span>
+  <footer class="mt-14 border-t py-7" style="border-color: var(--border-soft); background-color: var(--bg-surface);">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-custom">
+      <span>Sistem Pakar Evaluasi Kenyamanan Ruang Kerja WFC / WFH · Permenkes RI No. 48 Tahun 2016 · FMIPA Universitas Lampung · 2026</span>
       <a href="./aturan.html#tim" class="font-semibold underline underline-offset-4 py-2" style="color: var(--accent);">Tim Penyusun</a>
     </div>
   </footer>

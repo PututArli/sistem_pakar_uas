@@ -1,12 +1,11 @@
-import { evaluateMamdani, validateInputs, DEFAULT_CENTROID_SAMPLES, DENSE_CENTROID_SAMPLES } from './fuzzyEngine.js';
+import { evaluateMamdani, validateInputs, getCentroidSamples } from './fuzzyEngine.js';
 import { FuzzyChartsManager } from './charts.js';
 import {
-  DEFAULT_ACTIVE_SPOT, fmtNum, statusMeta, createEl, announce,
+  DEFAULT_ACTIVE_SPOT, PRESET_SPOTS, PPT_TEST_SCENARIOS, fmtNum, statusMeta, createEl, announce,
   loadActiveSpot, saveActiveSpot, loadComparisonList, saveComparisonList
 } from './store.js';
 import { initShell, updateNavCompareBadge, bindDialogBackdropClose } from './shell.js';
 
-const SHORT_PARAM = { 'Suhu Ruangan': 'Suhu', 'Tingkat Kebisingan': 'Kebisingan', 'Intensitas Pencahayaan': 'Pencahayaan' };
 const SHORT_STATUS = {
   'Ambang Maksimal K3': 'Ambang K3',
   'Perlu Penyesuaian': 'Sesuaikan',
@@ -32,7 +31,7 @@ const state = { ...active, spotName: active.name, currentResult: null };
 const charts = new FuzzyChartsManager();
 
 function samplePoints() {
-  return state.sampleMode === '101' ? DENSE_CENTROID_SAMPLES : DEFAULT_CENTROID_SAMPLES;
+  return getCentroidSamples(state.sampleMode);
 }
 
 function persistActive() {
@@ -51,13 +50,22 @@ function setText(id, text) {
 }
 
 function renderCompactMu(id, muMap) {
-  setText(id, Object.entries(muMap).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${fmtNum(v)}`).join(' · '));
+  const activeParts = Object.entries(muMap)
+    .filter(([, v]) => v > 0)
+    .map(([k, v]) => `${k} ${fmtNum(v)}`);
+  setText(id, `Fuzzy: ${activeParts.join(' · ')}`);
 }
 
 function syncPreset(id, value) {
   const sel = document.getElementById(id);
   if (!sel) return;
   sel.value = Array.from(sel.options).some((o) => o.value === String(value)) ? String(value) : '';
+}
+
+function scoreColorVar(key) {
+  if (key === 'ideal') return 'var(--status-ideal)';
+  if (key === 'cukup') return 'var(--status-santai)';
+  return 'var(--status-tidak)';
 }
 
 function renderResult(res) {
@@ -70,22 +78,38 @@ function renderResult(res) {
   setText('result-category-symbol', meta.symbol);
   setText('result-category-text', res.classification.shortLabel);
   setText('result-category-summary', res.classification.summary);
-  setText('summary-active-rules', `${res.activeRules.length}/27`);
-  setText('summary-centroid-fraction', `Z* = ${fmtNum(res.centroid.numerator)} / ${fmtNum(res.centroid.denominator)}`);
+
+  const clampedScore = Math.max(0, Math.min(100, res.centroid.zStar));
+  const meterFill = document.getElementById('score-meter-fill');
+  if (meterFill) {
+    meterFill.style.width = `${clampedScore.toFixed(1)}%`;
+    meterFill.style.backgroundColor = scoreColorVar(res.classification.key);
+  }
+  const progressBar = document.getElementById('score-progressbar');
+  if (progressBar) progressBar.setAttribute('aria-valuenow', clampedScore.toFixed(0));
+
+  setText('summary-active-rules', `${res.activeRules.length} dari 27`);
+  setText('summary-centroid-fraction', `${fmtNum(res.centroid.numerator)} / ${fmtNum(res.centroid.denominator)}`);
   setText('summary-aggregation', `${fmtNum(res.aggregation['Tidak Nyaman'])} / ${fmtNum(res.aggregation['Cukup Nyaman'])} / ${fmtNum(res.aggregation['Sangat Ideal'])}`);
 
-  const grid = document.getElementById('k3-quick-grid');
-  if (grid) {
-    grid.replaceChildren();
+  const listEl = document.getElementById('k3-quick-grid');
+  if (listEl) {
+    listEl.replaceChildren();
     for (const rec of res.recommendations) {
       const rMeta = statusMeta(rec.statusKey);
-      const chip = createEl('div', 'surface-subtle px-3 py-2 space-y-1');
-      const top = createEl('div', 'flex items-center justify-between gap-1 text-[11px]');
-      top.appendChild(createEl('span', 'text-muted-custom font-semibold', SHORT_PARAM[rec.param] || rec.param));
-      top.appendChild(createEl('span', 'font-formula font-bold shrink-0', rec.valueText));
-      chip.appendChild(top);
-      chip.appendChild(createEl('span', `status-tag ${rMeta.cls} text-[11px]`, `${rMeta.symbol} ${SHORT_STATUS[rec.statusLabel] || rec.statusLabel}`));
-      grid.appendChild(chip);
+      const li = createEl('li', 'py-3.5 first:pt-1 last:pb-0 space-y-1.5');
+      li.style.borderColor = 'var(--border-soft)';
+
+      const head = createEl('div', 'flex flex-wrap items-center justify-between gap-2');
+      const left = createEl('div', 'flex items-baseline gap-2');
+      left.appendChild(createEl('span', 'font-bold text-sm', rec.param));
+      left.appendChild(createEl('span', 'font-formula text-sm text-muted-custom', rec.valueText));
+      head.appendChild(left);
+      head.appendChild(createEl('span', `status-tag ${rMeta.cls}`, `${rMeta.symbol} ${SHORT_STATUS[rec.statusLabel] || rec.statusLabel}`));
+
+      li.appendChild(head);
+      li.appendChild(createEl('p', 'text-sm text-muted-custom', rec.advice));
+      listEl.appendChild(li);
     }
   }
 
@@ -172,7 +196,7 @@ function applySpot(name, temp, noise, light) {
 }
 
 function updateSlotLabel(count) {
-  setText('compare-slot-feedback', `${count}/3 slot`);
+  setText('compare-slot-feedback', `Tersimpan: ${count}/3`);
   updateNavCompareBadge(count);
 }
 
@@ -202,7 +226,7 @@ function openReplaceDialog(entry, list) {
     const btn = createEl('button', 'btn-secondary w-full justify-between text-left');
     btn.type = 'button';
     btn.appendChild(createEl('span', 'font-bold truncate', `${index + 1}. ${item.name}`));
-    btn.appendChild(createEl('span', 'font-formula text-xs shrink-0', `Ganti (Z* ${fmtNum(calc.centroid.zStar)})`));
+    btn.appendChild(createEl('span', 'font-formula text-xs shrink-0', `Ganti (Skor ${fmtNum(calc.centroid.zStar)})`));
     btn.addEventListener('click', () => {
       const replaced = item.name;
       list[index] = entry;
@@ -305,11 +329,36 @@ function setupControls() {
     announce('Formulir dikembalikan ke Studi Kasus Spot WFC A.');
   });
 
-  document.getElementById('load-case-a-btn')?.addEventListener('click', () => {
-    state.sampleMode = '10';
-    applySpot(DEFAULT_ACTIVE_SPOT.name, DEFAULT_ACTIVE_SPOT.temp, DEFAULT_ACTIVE_SPOT.noise, DEFAULT_ACTIVE_SPOT.light);
-    announce('Spot WFC A dimuat: skor 75,00.');
-  });
+  const quickPresets = [
+    ['load-case-a-btn', PRESET_SPOTS[0], true],
+    ['load-case-b-btn', PRESET_SPOTS[1], true],
+    ['load-case-c-btn', PRESET_SPOTS[2], true]
+  ];
+  for (const [btnId, preset, forceFine] of quickPresets) {
+    document.getElementById(btnId)?.addEventListener('click', () => {
+      if (forceFine) state.sampleMode = '1001';
+      applySpot(preset.name, preset.temp, preset.noise, preset.light);
+      const scenSel = document.getElementById('scenario-select');
+      if (scenSel) scenSel.value = '';
+      announce(`${preset.name} dimuat, skor ${fmtNum(state.currentResult.centroid.zStar)}.`);
+    });
+  }
+
+  const scenSel = document.getElementById('scenario-select');
+  if (scenSel) {
+    for (const sc of PPT_TEST_SCENARIOS) {
+      const opt = createEl('option', '', `${sc.code}: ${sc.name.replace(/\s*\(T\d+\)$/, '')} (${sc.temp} °C, ${sc.noise} dB, ${sc.light} Lux)`);
+      opt.value = sc.code;
+      scenSel.appendChild(opt);
+    }
+    scenSel.addEventListener('change', () => {
+      const found = PPT_TEST_SCENARIOS.find((s) => s.code === scenSel.value);
+      if (!found) return;
+      state.sampleMode = '1001';
+      applySpot(found.name, found.temp, found.noise, found.light);
+      announce(`Skenario ${found.code} (${found.name}) dimuat, skor ${fmtNum(state.currentResult.centroid.zStar)}.`);
+    });
+  }
 
   const replaceDialog = document.getElementById('replace-dialog');
   document.getElementById('cancel-replace-btn')?.addEventListener('click', () => {

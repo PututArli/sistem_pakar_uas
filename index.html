@@ -27,14 +27,14 @@
   <div id="polite-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <header class="sticky top-0 z-40 border-b" style="background-color: var(--bg-page); border-color: var(--border-soft);">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
-      <a href="./index.html" class="inline-flex items-baseline gap-2 min-h-[44px] py-2 min-w-0">
-        <span class="font-editorial text-lg sm:text-xl font-bold truncate">Indeks Ruang Kerja</span>
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-3 flex items-center justify-between gap-4">
+      <a href="./index.html" class="inline-flex items-baseline gap-2.5 min-h-[44px] py-1.5 min-w-0">
+        <span class="font-editorial text-xl font-bold truncate">Indeks Ruang Kerja</span>
         <span class="hidden sm:inline text-xs text-muted-custom font-formula">Mamdani K3</span>
       </a>
-      <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-1">
+      <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-1.5">
         <a href="./index.html" class="nav-link" aria-current="page">Evaluasi</a>
-        <a href="./komparasi.html" class="nav-link">Komparasi <span id="nav-compare-count" class="ml-1.5 px-1.5 py-0.5 text-xs rounded font-formula border" style="border-color: var(--border-control); background-color: var(--bg-subtle);">0/3</span></a>
+        <a href="./komparasi.html" class="nav-link">Komparasi <span id="nav-compare-count" class="ml-2 px-1.5 py-0.5 text-xs rounded font-formula" style="background-color: var(--bg-subtle);">0/3</span></a>
         <a href="./perhitungan.html" class="nav-link">Perhitungan</a>
         <a href="./aturan.html" class="nav-link">Aturan &amp; Tim</a>
       </nav>
@@ -43,47 +43,61 @@
         <button type="button" id="mobile-menu-btn" class="btn-secondary md:hidden" aria-expanded="false" aria-controls="mobile-nav-drawer">Menu</button>
       </div>
     </div>
-    <nav id="mobile-nav-drawer" aria-label="Navigasi seluler" hidden class="md:hidden border-t px-4 py-2.5 space-y-1" style="background-color: var(--bg-surface); border-color: var(--border-soft);">
+    <nav id="mobile-nav-drawer" aria-label="Navigasi seluler" hidden class="md:hidden border-t px-5 py-3 space-y-1" style="background-color: var(--bg-surface); border-color: var(--border-soft);">
       <a href="./index.html" class="nav-link w-full justify-start" aria-current="page">Evaluasi</a>
-      <a href="./komparasi.html" class="nav-link w-full justify-start">Komparasi <span id="mobile-compare-count" class="ml-1.5 text-xs font-formula">0/3</span></a>
+      <a href="./komparasi.html" class="nav-link w-full justify-start">Komparasi <span id="mobile-compare-count" class="ml-2 text-xs font-formula">0/3</span></a>
       <a href="./perhitungan.html" class="nav-link w-full justify-start">Perhitungan</a>
       <a href="./aturan.html" class="nav-link w-full justify-start">Aturan &amp; Tim</a>
     </nav>
   </header>
 
-  <main id="main-content" tabindex="-1" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-4" style="border-color: var(--border-soft);">
-      <div class="space-y-1 max-w-2xl">
-        <h1 class="text-2xl sm:text-3xl font-bold leading-tight">Evaluasi Kenyamanan Ruang Kerja</h1>
-        <p class="text-sm text-muted-custom">Ukur suhu, kebisingan, dan pencahayaan ruangan, lalu dapatkan skor kelayakan kerja (0-100) berdasarkan standar K3 Permenkes RI No. 48 Tahun 2016.</p>
+  <main id="main-content" tabindex="-1" class="flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 py-8 sm:py-10 space-y-8">
+    <div class="space-y-4 border-b pb-6" style="border-color: var(--border-soft);">
+      <div class="space-y-2 max-w-3xl">
+        <h1 class="text-3xl sm:text-4xl font-bold leading-tight">Evaluasi Kenyamanan Ruang Kerja</h1>
+        <p class="text-base text-muted-custom">Atur suhu, kebisingan, dan pencahayaan ruangan untuk melihat skor kelayakan kerja (0-100) sesuai standar K3 Permenkes RI No. 48 Tahun 2016.</p>
       </div>
-      <button type="button" id="load-case-a-btn" class="btn-secondary shrink-0">Muat Spot WFC A (Z* 75,00)</button>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="text-sm font-semibold text-muted-custom mr-1">Coba cepat:</span>
+        <button type="button" id="load-case-a-btn" class="btn-chip">Spot WFC A (Kasus 1)</button>
+        <button type="button" id="load-case-b-btn" class="btn-chip">Spot WFC B (Kasus 2)</button>
+        <button type="button" id="load-case-c-btn" class="btn-chip">Kafe Outdoor (T1)</button>
+        <div class="w-full sm:w-auto sm:min-w-[240px]">
+          <label for="scenario-select" class="sr-only">Pilih dari 10 skenario uji PPT</label>
+          <select id="scenario-select" class="input-field w-full text-sm">
+            <option value="">10 skenario uji (T1-T10)...</option>
+          </select>
+        </div>
+      </div>
     </div>
 
-    <div id="save-feedback" role="status" hidden class="surface-card px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <p id="save-feedback-text" class="text-sm font-semibold"></p>
-      <a href="./komparasi.html" class="btn-secondary shrink-0">Lihat Papan Komparasi</a>
+    <div id="save-feedback" role="status" hidden class="surface-card px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <p id="save-feedback-text" class="text-sm sm:text-base font-semibold"></p>
+      <a href="./komparasi.html" class="btn-secondary shrink-0">Buka Papan Komparasi</a>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start">
-      <form id="eval-form" novalidate class="lg:col-span-6 surface-card p-4 sm:p-6 space-y-5">
-        <div id="form-error-summary" tabindex="-1" role="alert" hidden class="p-3 rounded border-2 text-sm font-semibold" style="border-color: var(--status-tidak); background-color: var(--status-tidak-bg); color: var(--status-tidak);"></div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <form id="eval-form" novalidate class="lg:col-span-7 surface-card p-6 sm:p-8 space-y-6">
+        <div id="form-error-summary" tabindex="-1" role="alert" hidden class="p-4 rounded-lg border-2 text-sm font-semibold" style="border-color: var(--status-tidak); background-color: var(--status-tidak-bg); color: var(--status-tidak);"></div>
 
-        <div class="space-y-1.5">
+        <div class="space-y-2">
           <div class="flex items-baseline justify-between gap-2">
-            <label for="spot-name" class="font-bold text-sm">Nama Ruang Kerja / Spot WFC</label>
-            <span id="compare-slot-feedback" class="text-xs text-muted-custom font-formula">0/3 slot</span>
+            <label for="spot-name" class="font-bold text-base">Nama Ruang Kerja atau Spot WFC</label>
+            <span id="compare-slot-feedback" class="text-xs sm:text-sm text-muted-custom font-formula">Tersimpan: 0/3</span>
           </div>
-          <input type="text" id="spot-name" name="spotName" maxlength="60" placeholder="Contoh: Ruang Kerja / Spot WFC A" aria-describedby="spot-name-error" aria-invalid="false" class="input-field w-full">
-          <p id="spot-name-error" class="text-xs font-semibold" style="color: var(--status-tidak);" hidden></p>
+          <input type="text" id="spot-name" name="spotName" maxlength="60" placeholder="Contoh: Ruang Belajar Lantai 2" aria-describedby="spot-name-error" aria-invalid="false" class="input-field w-full">
+          <p id="spot-name-error" class="text-sm font-semibold" style="color: var(--status-tidak);" hidden></p>
         </div>
 
-        <div class="space-y-1.5 pt-3 border-t" style="border-color: var(--border-soft);">
+        <div class="space-y-3 pt-6 border-t" style="border-color: var(--border-soft);">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div><label for="temp-number" class="font-bold text-sm">Suhu Ruangan</label> <span class="text-xs text-muted-custom">(Ideal: 23-26 °C)</span></div>
-            <div class="sm:w-56">
+            <div>
+              <label for="temp-number" class="font-bold text-base">Suhu Ruangan</label>
+              <span class="block sm:inline sm:ml-2 text-sm text-muted-custom">Ideal K3: 23-26 °C</span>
+            </div>
+            <div class="sm:w-64">
               <label for="temp-preset" class="sr-only">Patokan kondisi suhu ruangan</label>
-              <select id="temp-preset" class="input-field w-full text-xs">
+              <select id="temp-preset" class="input-field w-full text-sm">
                 <option value="">Patokan suhu (opsional)...</option>
                 <option value="19">AC sangat dingin (19 °C)</option>
                 <option value="24">Ber-AC ideal K3 (24 °C)</option>
@@ -92,24 +106,27 @@
               </select>
             </div>
           </div>
-          <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-3">
             <input type="range" id="temp-slider" min="16" max="36" step="0.5" value="25" aria-label="Slider suhu ruangan dalam derajat Celsius" class="fuzzy-slider flex-1 min-w-0">
-            <input type="number" id="temp-number" min="16" max="36" step="0.5" value="25" inputmode="decimal" aria-describedby="temp-error" aria-invalid="false" class="input-field w-20 font-formula text-right shrink-0">
-            <span class="text-xs font-semibold text-muted-custom w-8 shrink-0">°C</span>
+            <input type="number" id="temp-number" min="16" max="36" step="0.5" value="25" inputmode="decimal" aria-describedby="temp-error" aria-invalid="false" class="input-field w-24 font-formula text-right shrink-0">
+            <span class="text-sm font-semibold text-muted-custom w-9 shrink-0">°C</span>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <span id="temp-mu-summary" class="text-xs font-formula text-muted-custom"></span>
-            <span class="text-[11px] font-formula text-muted-custom">16-36 °C</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-muted-custom">
+            <span id="temp-mu-summary" class="font-formula"></span>
+            <span class="font-formula">Rentang 16-36 °C</span>
           </div>
-          <p id="temp-error" class="text-xs font-semibold" style="color: var(--status-tidak);" hidden></p>
+          <p id="temp-error" class="text-sm font-semibold" style="color: var(--status-tidak);" hidden></p>
         </div>
 
-        <div class="space-y-1.5 pt-3 border-t" style="border-color: var(--border-soft);">
+        <div class="space-y-3 pt-6 border-t" style="border-color: var(--border-soft);">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div><label for="noise-number" class="font-bold text-sm">Tingkat Kebisingan</label> <span class="text-xs text-muted-custom">(Ideal: &lt;= 55-65 dB)</span></div>
-            <div class="sm:w-56">
+            <div>
+              <label for="noise-number" class="font-bold text-base">Tingkat Kebisingan</label>
+              <span class="block sm:inline sm:ml-2 text-sm text-muted-custom">Ideal K3: &lt;= 55-65 dB</span>
+            </div>
+            <div class="sm:w-64">
               <label for="noise-preset" class="sr-only">Patokan kondisi kebisingan ruangan</label>
-              <select id="noise-preset" class="input-field w-full text-xs">
+              <select id="noise-preset" class="input-field w-full text-sm">
                 <option value="">Patokan kebisingan (opsional)...</option>
                 <option value="40">Ruang belajar sunyi (40 dB)</option>
                 <option value="55">Kantor tenang K3 (55 dB)</option>
@@ -118,24 +135,27 @@
               </select>
             </div>
           </div>
-          <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-3">
             <input type="range" id="noise-slider" min="30" max="100" step="1" value="60" aria-label="Slider tingkat kebisingan dalam dB" class="fuzzy-slider flex-1 min-w-0">
-            <input type="number" id="noise-number" min="30" max="100" step="1" value="60" inputmode="decimal" aria-describedby="noise-error" aria-invalid="false" class="input-field w-20 font-formula text-right shrink-0">
-            <span class="text-xs font-semibold text-muted-custom w-8 shrink-0">dB</span>
+            <input type="number" id="noise-number" min="30" max="100" step="1" value="60" inputmode="decimal" aria-describedby="noise-error" aria-invalid="false" class="input-field w-24 font-formula text-right shrink-0">
+            <span class="text-sm font-semibold text-muted-custom w-9 shrink-0">dB</span>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <span id="noise-mu-summary" class="text-xs font-formula text-muted-custom"></span>
-            <span class="text-[11px] font-formula text-muted-custom">30-100 dB</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-muted-custom">
+            <span id="noise-mu-summary" class="font-formula"></span>
+            <span class="font-formula">Rentang 30-100 dB</span>
           </div>
-          <p id="noise-error" class="text-xs font-semibold" style="color: var(--status-tidak);" hidden></p>
+          <p id="noise-error" class="text-sm font-semibold" style="color: var(--status-tidak);" hidden></p>
         </div>
 
-        <div class="space-y-1.5 pt-3 border-t" style="border-color: var(--border-soft);">
+        <div class="space-y-3 pt-6 border-t" style="border-color: var(--border-soft);">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div><label for="light-number" class="font-bold text-sm">Intensitas Pencahayaan</label> <span class="text-xs text-muted-custom">(Ideal: &gt;= 300 Lux)</span></div>
-            <div class="sm:w-56">
+            <div>
+              <label for="light-number" class="font-bold text-base">Intensitas Pencahayaan</label>
+              <span class="block sm:inline sm:ml-2 text-sm text-muted-custom">Ideal K3: &gt;= 300 Lux</span>
+            </div>
+            <div class="sm:w-64">
               <label for="light-preset" class="sr-only">Patokan kondisi pencahayaan ruangan</label>
-              <select id="light-preset" class="input-field w-full text-xs">
+              <select id="light-preset" class="input-field w-full text-sm">
                 <option value="">Patokan cahaya (opsional)...</option>
                 <option value="120">Lampu kafe temaram (120 Lux)</option>
                 <option value="300">Spot WFC A: batas K3 (300 Lux)</option>
@@ -144,72 +164,107 @@
               </select>
             </div>
           </div>
-          <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-3">
             <input type="range" id="light-slider" min="0" max="600" step="5" value="300" aria-label="Slider intensitas pencahayaan dalam Lux" class="fuzzy-slider flex-1 min-w-0">
-            <input type="number" id="light-number" min="0" max="600" step="5" value="300" inputmode="decimal" aria-describedby="light-error" aria-invalid="false" class="input-field w-20 font-formula text-right shrink-0">
-            <span class="text-xs font-semibold text-muted-custom w-8 shrink-0">Lux</span>
+            <input type="number" id="light-number" min="0" max="600" step="5" value="300" inputmode="decimal" aria-describedby="light-error" aria-invalid="false" class="input-field w-24 font-formula text-right shrink-0">
+            <span class="text-sm font-semibold text-muted-custom w-9 shrink-0">Lux</span>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <span id="light-mu-summary" class="text-xs font-formula text-muted-custom"></span>
-            <span class="text-[11px] font-formula text-muted-custom">0-600 Lux</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-muted-custom">
+            <span id="light-mu-summary" class="font-formula"></span>
+            <span class="font-formula">Rentang 0-600 Lux</span>
           </div>
-          <p id="light-error" class="text-xs font-semibold" style="color: var(--status-tidak);" hidden></p>
+          <p id="light-error" class="text-sm font-semibold" style="color: var(--status-tidak);" hidden></p>
         </div>
 
-        <div class="pt-3 border-t flex flex-col sm:flex-row gap-2.5" style="border-color: var(--border-soft);">
+        <div class="pt-6 border-t flex flex-col sm:flex-row gap-3" style="border-color: var(--border-soft);">
           <button type="submit" id="add-compare-btn" class="btn-primary flex-1">Simpan ke Komparasi</button>
-          <button type="button" id="reset-form-btn" class="btn-secondary">Reset</button>
+          <button type="button" id="reset-form-btn" class="btn-secondary">Reset ke Spot WFC A</button>
         </div>
       </form>
 
-      <section aria-labelledby="result-spot-title" class="lg:col-span-6 surface-elevated p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="result-spot-title" class="text-lg sm:text-xl font-bold truncate">Studi Kasus: Spot WFC A</h2>
+      <section aria-labelledby="result-spot-title" class="lg:col-span-5 lg:sticky lg:top-24 surface-elevated p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0 space-y-1">
+            <p class="text-xs font-semibold text-muted-custom">Hasil Evaluasi</p>
+            <h2 id="result-spot-title" class="text-xl sm:text-2xl font-bold leading-snug break-words">Spot WFC A (Kasus 1)</h2>
+          </div>
           <div id="result-category-badge" class="status-tag status-ideal shrink-0">
-            <span aria-hidden="true" id="result-category-symbol">[+]</span>
+            <span aria-hidden="true" id="result-category-symbol">✓</span>
             <span id="result-category-text">Sangat Ideal</span>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-end justify-between gap-3 py-3 px-4 surface-subtle">
-          <div class="flex items-baseline gap-2">
-            <span id="result-score-value" class="font-editorial text-4xl sm:text-5xl font-bold tabular-nums leading-none" style="color: var(--accent);">75,00</span>
-            <span class="text-sm font-semibold text-muted-custom">/ 100</span>
+        <div class="space-y-3">
+          <div class="flex items-baseline gap-2.5">
+            <span id="result-score-value" class="font-editorial text-5xl sm:text-6xl font-bold tabular-nums leading-none" style="color: var(--accent);">72,77</span>
+            <span class="text-base font-semibold text-muted-custom">/ 100</span>
           </div>
-          <div class="sm:text-right font-formula text-xs space-y-0.5">
-            <div id="summary-centroid-fraction" class="font-bold text-sm">Z* = 307,50 / 4,10</div>
-            <div class="text-muted-custom"><span id="summary-active-rules">4/27</span> aturan aktif</div>
+          <div class="space-y-1.5">
+            <div class="score-meter-track" role="progressbar" id="score-progressbar" aria-label="Skor kenyamanan ruang kerja" aria-valuemin="0" aria-valuemax="100" aria-valuenow="73">
+              <div id="score-meter-fill" class="score-meter-fill" style="width: 72.8%;"></div>
+            </div>
+            <div class="flex justify-between text-xs font-formula text-muted-custom">
+              <span>0</span>
+              <span>40 Cukup</span>
+              <span>70 Ideal</span>
+              <span>100</span>
+            </div>
           </div>
+          <p id="result-category-summary" class="text-sm sm:text-base text-muted-custom"></p>
         </div>
 
-        <p id="result-category-summary" class="text-sm text-muted-custom"></p>
+        <div class="pt-5 border-t space-y-3" style="border-color: var(--border-soft);">
+          <h3 class="text-base font-bold">Ringkasan K3 dan Saran Cepat</h3>
+          <ul id="k3-quick-grid" class="divide-y" style="border-color: var(--border-soft);" aria-label="Status standar K3 dan saran per parameter"></ul>
+        </div>
+      </section>
+    </div>
 
-        <div id="k3-quick-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2" aria-label="Status standar K3 per parameter"></div>
-
-        <div class="space-y-1.5 pt-1">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold">Kurva agregasi output dan garis sentroid</span>
-            <span id="chart-loading-status" class="text-muted-custom font-formula">Memuat grafik...</span>
+    <section aria-labelledby="heading-kurva-ringkas" class="surface-card p-6 sm:p-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="heading-kurva-ringkas" class="text-xl font-bold">Kurva Agregasi Output dan Titik Skor Z*</h2>
+            <span id="chart-loading-status" class="text-xs sm:text-sm text-muted-custom font-formula">Memuat grafik...</span>
           </div>
-          <div id="chart-error-box" role="alert" hidden class="p-3 rounded border text-xs" style="border-color: var(--status-tidak); background-color: var(--status-tidak-bg); color: var(--status-tidak);">
-            Grafik gagal dimuat. Angka lengkapnya tetap tersedia di halaman Perhitungan.
+          <div id="chart-error-box" role="alert" hidden class="p-3.5 rounded-lg border text-sm" style="border-color: var(--status-tidak); background-color: var(--status-tidak-bg); color: var(--status-tidak);">
+            Grafik gagal dimuat. Angka perhitungan lengkap tetap tersedia di halaman Perhitungan.
           </div>
           <div class="chart-box-main">
             <canvas id="output-chart" aria-label="Grafik fungsi keanggotaan output kenyamanan ruang kerja dan area arsiran Centroid" role="img"></canvas>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-xs" style="border-color: var(--border-soft);">
-          <span class="font-formula text-muted-custom">MAX [TN/CN/SI]: <strong id="summary-aggregation" style="color: var(--text-main);">0,00 / 0,25 / 0,75</strong></span>
-          <a href="./perhitungan.html" class="font-semibold underline underline-offset-4 py-2" style="color: var(--accent);">Buka rincian perhitungan dan saran ergonomi</a>
+        <div class="lg:col-span-4 space-y-5 lg:border-l lg:pl-8" style="border-color: var(--border-soft);">
+          <div class="space-y-1">
+            <h3 class="text-lg font-bold">Transparansi Hitungan</h3>
+            <p class="text-sm text-muted-custom">Ringkasan inferensi Fuzzy Mamdani untuk kondisi ruang di atas.</p>
+          </div>
+
+          <dl class="divide-y text-sm" style="border-color: var(--border-soft);">
+            <div class="py-3 flex items-baseline justify-between gap-3">
+              <dt class="text-muted-custom">Aturan aktif</dt>
+              <dd id="summary-active-rules" class="font-formula font-bold">4 dari 27</dd>
+            </div>
+            <div class="py-3 flex items-baseline justify-between gap-3">
+              <dt class="text-muted-custom">Agregasi MAX</dt>
+              <dd id="summary-aggregation" class="font-formula font-bold">0,00 / 0,25 / 0,75</dd>
+            </div>
+            <div class="py-3 flex items-baseline justify-between gap-3">
+              <dt class="text-muted-custom">Centroid Z* (Δw = 0,1)</dt>
+              <dd id="summary-centroid-fraction" class="font-formula font-bold">26746,48 / 367,56</dd>
+            </div>
+          </dl>
+
+          <a href="./perhitungan.html" class="btn-secondary w-full">Lihat 4 Langkah Perhitungan</a>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="mt-12 border-t py-6" style="border-color: var(--border-soft); background-color: var(--bg-surface);">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-custom">
-      <span>Sistem Pakar Evaluasi Kenyamanan Ruang Kerja WFC / WFH (Fuzzy Mamdani, Permenkes RI No. 48 Tahun 2016)</span>
+  <footer class="mt-14 border-t py-7" style="border-color: var(--border-soft); background-color: var(--bg-surface);">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-custom">
+      <span>Sistem Pakar Evaluasi Kenyamanan Ruang Kerja WFC / WFH · Permenkes RI No. 48 Tahun 2016 · FMIPA Universitas Lampung · 2026</span>
       <a href="./aturan.html#tim" class="font-semibold underline underline-offset-4 py-2" style="color: var(--accent);">Tim Penyusun</a>
     </div>
   </footer>
@@ -217,11 +272,11 @@
   <dialog id="replace-dialog" class="app-dialog" aria-labelledby="replace-dialog-title">
     <div class="space-y-4">
       <div class="border-b pb-3" style="border-color: var(--border-soft);">
-        <h2 id="replace-dialog-title" class="text-lg font-bold">Slot komparasi penuh (3/3)</h2>
-        <p class="text-xs text-muted-custom mt-1">Pilih ruang kerja yang ingin diganti:</p>
+        <h2 id="replace-dialog-title" class="text-xl font-bold">Slot komparasi penuh (3/3)</h2>
+        <p class="text-sm text-muted-custom mt-1">Pilih satu ruang kerja yang ingin diganti:</p>
       </div>
-      <div id="replace-options-list" class="space-y-2"></div>
-      <div class="flex justify-end pt-1">
+      <div id="replace-options-list" class="space-y-2.5"></div>
+      <div class="flex justify-end pt-2">
         <button type="button" id="cancel-replace-btn" class="btn-secondary">Batal</button>
       </div>
     </div>
